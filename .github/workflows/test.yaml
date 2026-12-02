@@ -1,0 +1,15 @@
+name: test-approval
+on: workflow_dispatch
+
+jobs:
+  approval:
+    uses: ./.github/workflows/dynamic-approval.yaml
+    with:
+      team-slug: devops-test
+    secrets: inherit
+
+  finish:
+    needs: approval
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "finished"

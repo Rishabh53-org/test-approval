@@ -27,6 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ needs.create-env.outputs.env-name }}
     steps:
+      - name: Guard - environment must belong to this attempt
+        run: |
+          EXPECTED="approval-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          if [ "${{ needs.create-env.outputs.env-name }}" != "$EXPECTED" ]; then
+            echo "::error::Stale environment from a previous attempt. Use 'Re-run all jobs' to request a fresh approval."
+            exit 1
+          fi
       - run: echo "approved"
 
   cleanup:
@@ -36,4 +43,4 @@ jobs:
     steps:
       - env:
           GH_TOKEN: ${{ secrets.APPROVAL_PAT }}
-        run: gh api -X DELETE "repos/${GITHUB_REPOSITORY}/environments/${{ needs.create-env.outputs.env-name }}"
+        run: gh api -X DELETE "repos/${GITHUB_REPOSITORY}/environments/${{ needs.create-env.outputs.env-name }}" || true
